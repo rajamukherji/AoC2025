@@ -1,0 +1,25 @@
+let Input := file(Args[1], "r")
+
+fun best(Batteries, N) do
+	if N = 0 then
+		ret max(Batteries)
+	end
+	for J in 9 .. 1 by -1 do
+		let K := Batteries:find(J) or next
+		let M := best(Batteries[K + 1, 0], N - 1) or next
+		ret 10 ^ N * J + M
+	end
+	ret nil
+end
+
+var Sum := 0
+loop
+	let Bank := while Input:readx("\n")
+	let Batteries := list(Bank, integer)
+	let Best := best(Batteries, 11)
+	print('{Best}\n')
+	Sum := old + Best
+end
+
+print(Sum)
+

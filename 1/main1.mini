@@ -1,0 +1,16 @@
+let Input := file(Args[1], "r")
+
+var Dial := 50
+var Password := 0
+loop
+	let Line := while Input:readx("\n")
+	switch Line[1]: string
+	case "L" do
+		Dial := old - integer(Line[2, 0]) % 100
+	case "R" do
+		Dial := old + integer(Line[2, 0]) % 100
+	end
+	Dial = 0 and Password:inc
+end
+
+print(Password)

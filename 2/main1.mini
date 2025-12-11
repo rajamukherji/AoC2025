@@ -1,0 +1,23 @@
+let Input := file(Args[1], "r")
+
+let Ranges := list(Input:rest:trim / ","; Range) list(Range / "-", integer)
+
+var Sum := 0
+
+for (A, B) in Ranges do
+	print('{A} - {B}\n')
+	for Scale in 1 @ (_ * 10) do
+		let Mult := 10 * Scale + 1
+		let B1 := B div Mult min (10 * Scale - 1)
+		B1 >= Scale or exit
+		let A1 := A - 1 div Mult
+		A1 <= (10 * Scale) or next
+		print('\t{Scale}, {Mult}, {A1}, {B1}, {B1 - A1}\n')
+		for I in (A1 + 1 max Scale) .. B1 do
+			print('\t\t{I * Mult}\n')
+			Sum := old + (I * Mult)
+		end
+	end
+end
+
+print('Sum = {Sum}\n')

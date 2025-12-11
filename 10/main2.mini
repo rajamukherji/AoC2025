@@ -1,0 +1,175 @@
+let Input := file(Args[1], "r")
+
+class: machine(:switches, :joltages)
+
+let Machines := []
+
+loop
+	let Line := (while Input:readx("\n")) / " "
+	Line:pop
+	let Joltages := $(list(Line:pull[2, -1] / ",", integer))
+	let Count := Joltages:count
+	let Switches := list(Line; X) do
+		let Switch := array::int64([Count])
+		for I in X[2, -1] / "," do
+			Switch[integer(I) + 1] := 1
+		end
+		Switch
+	end
+	Machines:put(machine(Switches, Joltages))
+end
+
+fun splits(N, Limits, K, Split := array::int64([Limits:length])) do
+	if K = 1 then
+		if N <= Limits[1] then
+			Split[1] := N
+			susp Split
+		end
+	else
+		for I in 0 .. (Limits[K] min N) do
+			Split[K] := I
+			for Split in splits(N - I, Limits, K - 1, Split) do	
+				susp Split
+			end
+		end
+	end
+end
+
+fun min_presses(Target, Switches) do
+	let Max := max(Target ->? (_ > 0)) or ret 0
+	let I := first((Target == Max):where)
+	let N := Target[I]
+	let Cands := slice()
+	let Limits := slice()
+	let Rest := slice()
+	for Switch in Switches do
+		if Switch[I] = 0 then
+			Rest:put(Switch)
+			next
+		end
+		let Limit := Target[Switch:where]:minval
+		if Limit = 0 then
+			Rest:put(Switch)
+			next
+		end
+		Cands:put(Switch)
+		Limits:put(Limit)
+	end
+	first(Cands) or ret 100000
+	if sum(Limits) < N then
+		ret 100000
+	end
+	let X := $Cands
+	print('\e[1K\e[0G{Target} -> {I} -> {Limits}')
+	:>print('Target = {Target}, I = {I}, Limits = {Limits}, Cands = {Cands}\n')
+	if Cands:length = 1 then
+		let Cand := first(Cands)
+		let Next := Target - (N * Cand)
+		:>print('\t{N} -> {Limits} -> {Split} -> {Next}\n')
+		ret min_presses(Next, Rest) + N
+	end
+	var Total := 100000
+	for Split in splits(N, Limits, Limits:count) do
+		let Next := Target - (Split . X)
+		Next:minval >= 0 or next
+		:>print('\t{N} -> {Limits} -> {Split} -> {Next}\n')
+		Total := old min min_presses(Next, Rest)
+	end
+	ret Total + N
+end
+
+fun splits2(N, K, Split := array::int64([K])) do
+	if K = 1 then
+		Split[1] := N
+		susp Split
+	else
+		for I in 0 .. N do
+			Split[K] := I
+			for Split in splits2(N - I, K - 1, Split) do	
+				susp Split
+			end
+		end
+	end
+end
+
+fun min_presses2(var Target, Switches, var Total, ref Best) do
+	if Target:sum = 0 then
+		print('\e[32mFound a solution = {Total}\n\e[0m')
+		Best := old min Total
+		ret
+	end
+	first(Switches) or ret
+
+	let Mult := $Switches
+	loop
+		let Max := slice(Switches; Switch) Target[Switch:where]:minval
+		for I, Switch in Switches do
+			let Temp := $Max
+			Temp[I] := 0
+			let Min := (Target - (Temp . Mult)):maxval
+			if Min > 0 then
+				Target := old - (Min * Switch)
+				Target:minval >= 0 or ret
+				Total:inc(Min)
+				exit next
+			end
+		end
+		exit
+	end
+
+	let Max := min(Target ->? (_ > 0)) or do
+		print('\e[32mFound a solution = {Total}\n\e[0m')
+		Best := old min Total
+		ret
+	end
+	let I := first((Target == Max):where)
+	let N := Target[I]
+	Total:inc(N) >= Best and ret
+	let Cands := slice()
+	let Rest := slice()
+	for Switch in Switches do
+		if Target[Switch:where]:minval > 0 then
+			if Switch[I] = 0 then
+				Rest:put(Switch)
+			else
+				Cands:put(Switch)
+			end
+		end
+	end
+	let CandSum := sum(Rest, :sum)
+	let CC := Cands:length
+	switch CC: integer
+	case 0 do ret
+	case 1 do
+		let Next := Target - (N * first(Cands))
+		:>print('\t{N} -> {Limits} -> {Split} -> {Next}\n')
+		Total + Next:maxval >= Best and ret
+		ret min_presses2(Next, Rest, Total, Best)
+	else
+		let X := $Cands
+		print('\e[1K\e[0G{Target} -> {I} x {CC}')
+		for Split in splits2(N, CC) do
+			let Next := Target - (Split . X)
+			:>Next:minval >= 0 or next
+			:>print('\t{N} -> {Limits} -> {Split} -> {Next}\n')
+			Total + Next:maxval >= Best and next
+			min_presses2(Next, Rest, Total, Best)
+		end
+	end
+end
+
+:> <0 205 190 175 0 206 159 0 217 170>
+
+var Total := 0
+
+for Machine in Machines do
+	print(Machine, "\n")
+	let Joltages := Machine:joltages
+	let Switches := Machine:switches:sort(; A, B) A:sum > B:sum
+	var Best := 100000
+	min_presses2(Machine:joltages, Machine:switches, 0, Best)
+	print('\n{Best}\n')
+	Total:inc(Best)
+end
+
+print(Total)

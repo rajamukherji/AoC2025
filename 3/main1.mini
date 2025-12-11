@@ -1,0 +1,16 @@
+let Input := file(Args[1], "r")
+
+var Sum := 0
+loop
+	let Bank := while Input:readx("\n")
+	let Batteries := list(Bank, integer)
+	Sum := old + for J in 9 .. 1 by -1 do
+		let I := Batteries:find(J) or next
+		let M := max(Batteries skip I) or next
+		print('{J}{M}\n')
+		exit (10 * J) + M
+	end
+end
+
+print(Sum)
+

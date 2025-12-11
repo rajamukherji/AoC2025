@@ -1,0 +1,37 @@
+let Input := file(Args[1], "r")
+
+let Lines := []
+loop
+	let Line := while Input:readx("\n")
+	Lines:put(list(Line))
+end
+let Grid := ^($Lines)
+let (R, C) := Grid:shape
+
+for I in 1 .. R do
+	print(Grid[I], "\n")
+end
+
+var Total := 0
+let Values := []
+var Method
+for I in 1 .. R do
+	if Method then
+		let Value := sum(Grid[I, 1 .. (C - 1)]):trim
+		if Value = "" then
+			print('{Method}{Values} = {Method ! Values}\n')
+			Total:inc(Method ! Values)
+			Method := nil
+			Values:empty
+		else
+			Values:put(integer(Value))
+		end
+	else
+		Method := method(Grid[I, C])
+		let Value := sum(Grid[I, 1 .. (C - 1)]):trim
+		Values:put(integer(Value))
+	end
+end
+print('{Method}{Values} = {Method ! Values}\n')
+Total:inc(Method ! Values)
+print(Total, "\n")

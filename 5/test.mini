@@ -1,0 +1,37 @@
+def (Stdin) in import("io/terminal")
+
+let Merged := []
+loop
+	let (A, B) := list((while Stdin:readx("\n")) / "-", integer)
+	print('A = {A}, B = {B}\n')
+	print('Merged = {Merged}\n')
+	let (I1, J1) := Merged:bfind(A; A, (A1, B1)) do
+		A > B1 and ret 1
+		A < A1 and ret -1
+		ret 0
+	end
+	print('I1 = {I1}, J1 = {J1}\n')
+	let (I2, J2) := Merged:bfind(B; B, (A1, B1)) do
+		B > B1 and ret 1
+		B < A1 and ret -1
+		ret 0
+	end
+	print('I2 = {I2}, J2 = {J2}\n')
+	if I1 then
+		let (A1, B1) := Merged[I1]
+		if I2 then
+			let (A2, B2) := Merged[I2]
+			Merged:splice(I1, I2 - I1 + 1, [[A1, B2]])
+		else
+			Merged:splice(I1, J2 - I1, [[A1, B]])
+		end
+	else
+		if I2 then
+			let (A2, B2) := Merged[I2]
+			Merged:splice(J1, I2 - J1, [[A, B2]])
+		else
+			Merged:splice(J1, J2 - J1, [[A, B]])
+		end
+	end
+	print('Merged = {Merged}\n\n')
+end

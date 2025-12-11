@@ -1,0 +1,30 @@
+let Input := file(Args[1], "r")
+
+var Beams := with Line := Input:readx("\n") do
+	{Line:find("S") is 1}
+end
+
+let Rows := []
+loop
+	let Line := while Input:readx("\n")
+	let Row := map(Line ->? (_ = "^") => 1)
+	Rows:put(Row)
+	print(Row, "\n")
+end
+
+print("\n\n")
+
+print(Beams, "\n")
+for Row in Rows do
+	print("\n\n")
+	let (Unchanged, Splits, Unused) := Beams <=> Row
+	print('{Row} - {Unused} - {Splits} - {Unchanged}\n')
+	Beams := Unchanged
+	for Split, Count in Splits do
+		Beams[Split - 1, fun 0]:inc(Count)
+		Beams[Split + 1, fun 0]:inc(Count)
+	end
+	print(Beams, "\n")
+end
+
+print(sum(Beams))

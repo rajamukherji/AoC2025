@@ -1,0 +1,24 @@
+let Input := file(Args[1], "r")
+
+var Beams := with Line := Input:readx("\n") do
+	set([Line:find("S")])
+end
+
+let Rows := []
+loop
+	let Line := while Input:readx("\n")
+	let Row := set(Line ->? (_ = "^") => 1)
+	Rows:put(Row)
+	print(Row, "\n")
+end
+
+print(Beams, "\n")
+var Total := 0
+for Row in Rows do
+	let (Unchanged, Splits, Unused) := Beams <=> Row
+	Total:inc(Splits:count)
+	Beams := Unchanged:grow(Splits ->> fun(S) [S - 1, S + 1])
+	print(Beams, "\n")
+end
+
+print(Total)

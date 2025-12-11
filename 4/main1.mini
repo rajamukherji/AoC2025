@@ -1,0 +1,28 @@
+let Input := file(Args[1], "r")
+let Rows := []
+loop
+	let Line := while Input:readx("\n")
+	while Line:length > 0
+	Rows:put(list(Line; X)) if X = "@" then 1 else 0 end
+end
+let Grid := $Rows
+
+print(Grid, "\n")
+
+let Counts := Grid - Grid
+
+var Count := 0
+let (R, C) := Grid:shape
+for I in 1 .. R do
+	for J in 1 .. C do
+		let Adj := (sum(grid(-1 .. 1, -1 .. 1; DI, DJ)) Grid[I + DI, J + DJ] or 0) - Grid[I, J]
+		Counts[I, J] := Adj
+		Adj < 4 and Grid[I, J] = 1 and Count:inc
+	end
+end
+
+print(Counts, "\n")
+
+print(Counts < 4 /\ Grid, "\n")
+
+print(Count)

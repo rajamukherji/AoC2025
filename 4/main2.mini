@@ -1,0 +1,30 @@
+let Input := file(Args[1], "r")
+let Rows := []
+loop
+	let Line := while Input:readx("\n")
+	while Line:length > 0
+	Rows:put(list(Line; X)) if X = "@" then 1 else 0 end
+end
+let Grid := $Rows
+
+print(Grid, "\n")
+
+var Count := 0
+let (R, C) := Grid:shape
+
+loop
+	let Remove := []
+	for I in 1 .. R do
+		for J in 1 .. C do
+			let Adj := (sum(grid(-1 .. 1, -1 .. 1; DI, DJ)) Grid[I + DI, J + DJ] or 0) - Grid[I, J]
+			Adj < 4 and Grid[I, J] = 1 and Remove:put((I, J))
+		end
+	end
+	while Remove:count > 0
+	print(Remove:count, "\n")
+	Count:inc(Remove:count)
+	Grid[Remove] := 0
+	print(Grid, "\n")
+end
+
+print(Count)

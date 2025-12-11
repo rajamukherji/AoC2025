@@ -1,0 +1,97 @@
+let Input := file(Args[1], "r")
+let Grid := array(list(Input:rest / "\n", list))
+print('Grid = {Grid}\n')
+
+let Regions := array::any(Grid:shape)
+
+for P, X in Grid do
+	let (R, C) := P
+	var Region
+	if Grid[R - 1, C] = X then
+		Region := Regions[R - 1, C]
+		if Grid[R, C - 1] = X then
+			let Other := Regions[R, C - 1]
+			if Other != Region then
+				Region:grow(Other)
+				for P in Other do
+					Regions[P] := Region
+				end
+			end
+		end
+	elseif Grid[R, C - 1] = X then
+		Region := Regions[R, C - 1]
+	else
+		Region := set()
+	end
+	Region:insert(P)
+	Regions[P] := Region			
+end
+
+let Names := {}
+for I in 1 .. Regions:shape[1] do
+	for J in 1 .. Regions:shape[2] do
+		let Name := Names[Regions[I, J];] Names:size
+		print('{Name, "%03d "}')
+	end
+	print("\n")
+end
+
+:>let Names := {}
+for I in 1 .. Regions:shape[1] do
+	for J in 1 .. Regions:shape[2] do
+		let Name := Names[Regions[I, J];] Names:size
+		print('\e[{Name % 8 + 41}m{Grid[I, J]}\e[0m')
+	end
+	print("\n")
+end
+
+let HFences1 := map(dup(Regions);) {}
+let VFences1 := map(dup(Regions);) {}
+let HFences2 := map(dup(Regions);) {}
+let VFences2 := map(dup(Regions);) {}
+
+for P, X in Regions do
+	let (R, C) := P
+	if let Y := Regions[R - 1, C] then
+		if X != Y then
+			HFences1[X][R - 1, /list]:put(C)
+			HFences2[Y][R - 1, /list]:put(C)
+		end
+	else
+		HFences1[X][R - 1, /list]:put(C)
+	end
+	if let Y := Regions[R, C - 1] then
+		if X != Y then
+			VFences1[X][C - 1, /list]:put(R)
+			VFences2[Y][C - 1, /list]:put(R)
+		end
+	else
+		VFences1[X][C - 1, /list]:put(R)
+	end
+	if not Regions[R + 1, C] then
+		HFences2[X][R, /list]:put(C)
+	end
+	if not Regions[R, C + 1] then
+		VFences2[X][C, /list]:put(R)
+	end
+end
+
+let Sides := map(dup(Regions); Region) do
+	sum(HFences1[Region] & VFences1[Region] & HFences2[Region] & VFences2[Region]; Fence) do
+		Fence:sort
+		1 + count(batch(Fence, 2, 1, -) ->? (_ != -1))
+	end
+end
+
+for R, V in HFences1; W in VFences1; X in HFences2; Y in VFences2; Z in Sides do
+	print(R, "\n")
+	print("\t", V, "\n")
+	print("\t", W, "\n")
+	print("\t", X, "\n")
+	print("\t", Y, "\n")
+	print("\t", Z, "\n")
+end
+
+print(sum(Sides => fun(Region, Count) Region:size * Count), "\n")
+
+:>print(sum(Perimeters => fun(Region, Fences) Region:size * Fences), "\n")

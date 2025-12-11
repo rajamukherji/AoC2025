@@ -1,0 +1,15 @@
+let Input := file(Args[1], "r")
+
+let Graph := {}
+
+loop
+	let Line := (while Input:readx("\n")) / " "
+	Graph[Line[1]:before(":")] := set(Line skip 1)
+end
+
+fun paths(Node, Cache) do
+	Node = "out" and ret 1
+	ret Cache[Node; Node] sum(Graph[Node], paths(_, Cache))
+end
+
+print(paths("you", {}))

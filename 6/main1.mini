@@ -1,0 +1,19 @@
+let Input := file(Args[1], "r")
+
+let Line := Input:readx("\n")
+let Problems := list(Line / " "; X) [X]
+loop
+	let Line := while Input:readx("\n")
+	for Problem in Problems; Value in Line / " " do
+		Problem:put(Value)
+	end
+end
+
+var Total := 0
+for Problem in Problems do
+	let Answer := method(Problem:pull) ! list(Problem, integer)
+	print(Answer, "\n")
+	Total := old + Answer
+end
+
+print(Total, "\n")

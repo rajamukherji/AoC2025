@@ -1,0 +1,27 @@
+let Input := file(Args[1], "r")
+
+var Dial := 50
+var Password := 0
+loop
+	let Line := while Input:readx("\n")
+	let Rotation := integer(Line[2, 0])
+	switch Line[1]: string
+	case "L" do
+		Dial = 0 and Password:dec
+		Dial := old - Rotation
+		loop while Dial < 0
+			Password:inc
+			Dial := old + 100
+		end
+		Dial = 0 and Password:inc
+	case "R" do
+		Dial := old + Rotation
+		loop while Dial >= 100
+			Password:inc
+			Dial := old - 100
+		end
+	end
+	print('Line = {Line}, Dial = {Dial}, Password = {Password}\n')
+end
+
+print(Password)

@@ -1,0 +1,78 @@
+let Input := file(Args[1], "r")
+let Grid := array(list(Input:rest / "\n", list))
+print('Grid = {Grid}\n')
+
+let Regions := array::any(Grid:shape)
+
+for P, X in Grid do
+	let (R, C) := P
+	var Region
+	if Grid[R - 1, C] = X then
+		Region := Regions[R - 1, C]
+		if Grid[R, C - 1] = X then
+			let Other := Regions[R, C - 1]
+			if Other != Region then
+				Region:grow(Other)
+				for P in Other do
+					Regions[P] := Region
+				end
+			end
+		end
+	elseif Grid[R, C - 1] = X then
+		Region := Regions[R, C - 1]
+	else
+		Region := set()
+	end
+	Region:insert(P)
+	Regions[P] := Region			
+end
+
+let Names := {}
+for I in 1 .. Regions:shape[1] do
+	for J in 1 .. Regions:shape[2] do
+		let Name := Names[Regions[I, J];] Names:size
+		print('{Name, "%03d "}')
+	end
+	print("\n")
+end
+
+:>let Names := {}
+for I in 1 .. Regions:shape[1] do
+	for J in 1 .. Regions:shape[2] do
+		let Name := Names[Regions[I, J];] Names:size
+		print('\e[{Name % 8 + 41}m{Grid[I, J]}\e[0m')
+	end
+	print("\n")
+end
+
+let Perimeters := map(dup(Regions);) 0
+
+for P, X in Regions do
+	let (R, C) := P
+	if let Y := Regions[R - 1, C] then
+		if X != Y then
+			Perimeters[X]:inc
+			Perimeters[Y]:inc
+		end
+	else
+		Perimeters[X]:inc
+	end
+	if let Y := Regions[R, C - 1] then
+		if X != Y then
+			Perimeters[X]:inc
+			Perimeters[Y]:inc
+		end
+	else
+		Perimeters[X]:inc
+	end
+	if not Regions[R + 1, C] then
+		Perimeters[X]:inc
+	end
+	if not Regions[R, C + 1] then
+		Perimeters[X]:inc
+	end
+end
+
+:>print(Perimeters, "\n")
+
+print(sum(Perimeters => fun(Region, Fences) Region:size * Fences), "\n")

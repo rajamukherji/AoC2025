@@ -1,0 +1,21 @@
+let Input := file(Args[1], "r")
+
+let Ranges := []
+loop
+	let Line := while Input:readx("\n")
+	while Line != ""
+	Ranges:put(list(Line / "-", integer))
+end
+
+print(Ranges, "\n")
+
+var Fresh := 0
+loop
+	let Ingredient := integer(while(Input:readx("\n")))
+	if some(Ranges; (A, B)) A <= Ingredient <= B then
+		Fresh:inc
+		next
+	end
+end
+
+print(Fresh, "\n")

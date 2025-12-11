@@ -1,0 +1,27 @@
+let Input := file(Args[1], "r")
+
+let Ranges := list(Input:rest:trim / ","; Range) list(Range / "-", integer)
+let Invalid := set()
+
+for (A, B) in Ranges do
+	print('{A} - {B}\n')
+	for Scale in 1 @ (_ * 10) do
+		Scale * Scale < B or exit
+		for J in 1:up do
+			let Mult := sum(0 .. J; I) (10 * Scale) ^ I
+			print('\t{Scale}, {J} -> {Mult}\n')
+			Mult < B or exit
+			let B1 := B div Mult min (10 * Scale - 1)
+			B1 >= Scale or exit
+			let A1 := A - 1 div Mult
+			A1 <= (10 * Scale) or next
+			print('\t{Scale}, {Mult}, {A1}, {B1}, {B1 - A1}\n')
+			for I in (A1 + 1 max Scale) .. B1 do
+				print('\t\t{I * Mult}\n')
+				Invalid:insert(I * Mult)
+			end
+		end
+	end
+end
+
+print('Sum = {sum(Invalid)}\n')

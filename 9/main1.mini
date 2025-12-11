@@ -1,0 +1,36 @@
+let Input := file(Args[1], "r")
+let Files := slice(Input:rest:trim, integer)
+
+let Blocks := slice()
+
+var FileNo := 0
+each batch(Files, 2; File, Space := 0) do
+	for I in 1 .. File do
+		Blocks:put(FileNo)
+	end
+	for I in 1 .. Space do
+		Blocks:put(nil)
+	end
+	FileNo:inc
+end
+
+print(Blocks, "\n")
+
+var I := 1, J := Blocks:length
+loop
+	until I >= J
+	if Blocks[I] then
+		I:inc
+	else
+		if let File := Blocks[J] then
+			Blocks[I] := File
+			Blocks[J] := nil
+			I:inc
+		end
+		J:dec
+	end
+end
+
+print(Blocks, "\n")
+
+print(sum(Blocks ->| 1 => fun(I, F) (I - 1) * F), "\n")
